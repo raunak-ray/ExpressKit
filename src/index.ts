@@ -18,6 +18,7 @@ async function main(): Promise<void> {
   const availableFeatures =
     await templateService.getAvailableFeatures(language);
   const features = await promptService.askFeatureAnswers(availableFeatures);
+  const envValidation = await promptService.askEnvValidation();
   const linter = await promptService.askLinter();
   const formatter = await promptService.askFormatter();
   const installDependencies = await promptService.askShouldInstall();
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
     projectName,
     language,
     features,
+    envValidation,
     linter,
     formatter,
     installDependencies,

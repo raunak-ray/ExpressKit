@@ -3,6 +3,7 @@ import type { FeatureId } from "./features.js";
 export type Language = "javascript" | "typescript";
 export type Linter = "oxlint" | "eslint" | "biome" | "none";
 export type Formatter = "prettier" | "biome" | "none";
+export type EnvValidation = "none" | "joi" | "zod";
 
 /** One answer per registered feature. */
 export type FeatureAnswers = Record<FeatureId, boolean>;
@@ -12,6 +13,7 @@ export type ProjectAnswers = {
   projectName: string;
   language: Language;
   features: FeatureAnswers;
+  envValidation: EnvValidation;
   linter: Linter;
   formatter: Formatter;
   installDependencies: boolean;
