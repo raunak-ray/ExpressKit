@@ -1,6 +1,12 @@
 import { cancel, confirm, isCancel, select, text } from "@clack/prompts";
 import { FEATURES, type Feature } from "../features.js";
-import type { FeatureAnswers, Formatter, Language, Linter } from "../types.js";
+import type {
+  EnvValidation,
+  FeatureAnswers,
+  Formatter,
+  Language,
+  Linter,
+} from "../types.js";
 
 export class PromptService {
   private readonly LANGUAGE_OPTIONS: {
@@ -28,6 +34,15 @@ export class PromptService {
     { value: "none", label: "None" },
     { value: "prettier", label: "Prettier" },
     { value: "biome", label: "Biome" },
+  ];
+
+  private readonly ENV_VALIDATION_OPTIONS: {
+    value: EnvValidation;
+    label: string;
+  }[] = [
+    { value: "none", label: "None" },
+    { value: "joi", label: "Joi" },
+    { value: "zod", label: "Zod" },
   ];
 
   public async askProjectName(): Promise<string> {
@@ -82,6 +97,18 @@ export class PromptService {
     }
 
     return answers;
+  }
+
+  public async askEnvValidation(): Promise<EnvValidation> {
+    const response = await select({
+      message: "Which environment variable validation would you like to use?",
+      options: this.ENV_VALIDATION_OPTIONS,
+      initialValue: "zod",
+    });
+
+    this.handleCancel<EnvValidation>(response);
+
+    return response;
   }
 
   public async askLinter(): Promise<Linter> {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FEATURES, type Feature } from "../features.js";
 import type {
+  EnvValidation,
   Formatter,
   Language,
   Linter,
@@ -87,14 +88,25 @@ export class TemplateService {
     return layers;
   }
 
+  public resolveEnvValidationLayer(
+    language: Language,
+    envValidation: EnvValidation,
+  ): string | null {
+    if (envValidation === "none") {
+      return null;
+    }
+
+    return path.join(language, "env-validation", envValidation);
+  }
+
   /**
    * Builds the complete project in memory.
    *
    * Base files come first. Each enabled feature is then layered on top:
    * feature files replace base files with the same relative path, while new
-   * paths are added. Tool layers (linters and formatters) are applied next.
-   * package.json is the exception — feature and tool package.json files are
-   * fragments merged into the base package.json.
+   * paths are added. Environment validation and tool layers (linters and
+   * formatters) are applied next. package.json is the exception — layer
+   * package.json files are fragments merged into the base package.json.
    */
   public async buildFilePlan(answers: ProjectAnswers): Promise<ProjectFileMap> {
     const baseFiles = await this.readLayer(answers.language, "base");
@@ -120,6 +132,21 @@ export class TemplateService {
 
       const applied = await this.applyLayer(
         path.join(answers.language, feature.id),
+        files,
+        packageJson,
+      );
+      files = applied.files;
+      packageJson = applied.packageJson;
+    }
+
+    const envValidationLayer = this.resolveEnvValidationLayer(
+      answers.language,
+      answers.envValidation,
+    );
+
+    if (envValidationLayer) {
+      const applied = await this.applyLayer(
+        envValidationLayer,
         files,
         packageJson,
       );
